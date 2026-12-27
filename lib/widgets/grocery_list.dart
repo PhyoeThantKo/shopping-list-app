@@ -94,10 +94,47 @@ class _GroceryListState extends State<GroceryList> {
     });
   }
 
-  void _removeItem(GroceryItem item) {
+  void _removeItem(GroceryItem item) async {
+    final index = _groceryItems.indexOf(item);
+
     setState(() {
       _groceryItems.remove(item);
     });
+
+    final url = Uri.https(
+      'flutter-practice-dc235-default-rtdb.firebaseio.com',
+      'shopping-list/${item.id}.json',
+    );
+
+    try {
+      final response = await http.delete(url);
+
+      if (response.statusCode >= 400) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          _groceryItems.insert(index, item);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to delete item. Please try again.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _groceryItems.insert(index, item);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to delete item. Please try again.'),
+        ),
+      );
+    }
   }
 
   @override

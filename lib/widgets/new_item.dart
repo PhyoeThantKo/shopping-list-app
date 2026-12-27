@@ -42,11 +42,23 @@ class _NewItemState extends State<NewItem> {
         }),
       );
 
-      final Map<String, dynamic> resData = json.decode(response.body);
-
       if (!context.mounted) {
         return;
       }
+
+      if (response.statusCode >= 400) {
+        setState(() {
+          _isSending = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Failed to save item. Please try again.'),
+          ),
+        );
+        return;
+      }
+
+      final Map<String, dynamic> resData = json.decode(response.body);
 
       Navigator.of(context).pop(
         GroceryItem(
